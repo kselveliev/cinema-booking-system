@@ -9,14 +9,14 @@ WORKDIR /src
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
 COPY config config
-COPY common/pom.xml common/
+COPY libs/common/pom.xml libs/common/
 COPY services/api-gateway/pom.xml services/api-gateway/
 COPY services/movie-search-service/pom.xml services/movie-search-service/
 COPY services/reservation-service/pom.xml services/reservation-service/
 COPY services/notification-service/pom.xml services/notification-service/
 COPY services/mock-payment-provider/pom.xml services/mock-payment-provider/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B -pl services/${MODULE} -am dependency:go-offline -DskipTests || true
-COPY common/src common/src
+COPY libs/common/src libs/common/src
 COPY services/${MODULE}/src services/${MODULE}/src
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -q -B -pl services/${MODULE} -am package -DskipTests \
     && cp services/${MODULE}/target/${MODULE}-*.jar /app.jar

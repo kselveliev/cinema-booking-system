@@ -19,7 +19,7 @@
     <description>Production-oriented cinema booking system demonstrating concurrency, sagas and resilience</description>
 
     <modules>
-        <module>common</module>
+        <module>libs/common</module>
         <module>services/api-gateway</module>
         <module>services/movie-search-service</module>
         <module>services/reservation-service</module>

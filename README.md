@@ -128,7 +128,8 @@ services/
   reservation-service/    inventory, holds, saga, reconciler, outbox, webhooks
   notification-service/   idempotent consumer, mock email, retries, dead letters
   mock-payment-provider/  fake PSP with idempotency, webhooks, failure injection
-common/                   shared library: correlation IDs, internal auth, JWT, event contract (no domain logic)
+libs/
+  common/                 shared library: correlation IDs, internal auth, JWT, event contract (no domain logic)
 infrastructure/           PostgreSQL init, Prometheus, Grafana
 load-tests/               k6 scenarios
 scripts/                  demos, tokens, invariants, load-test runner
