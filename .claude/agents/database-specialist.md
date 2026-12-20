@@ -16,4 +16,4 @@ Principles:
 - Never allow a cross-database query or foreign key across service boundaries.
 
 Use the `database-review` and `concurrency-review` skills. Validate SQL against a real database via the
-Testcontainers integration tests (`./mvnw -pl <module> -am verify`), and report the real output.
+Testcontainers integration tests (`./mvnw -pl :<module> -am verify`), and report the real output.

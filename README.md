@@ -122,17 +122,18 @@ WireMock · Awaitility · k6 · Docker Compose · GitHub Actions. **Deliberately
 ## Project structure
 
 ```
-api-gateway/            Spring Cloud Gateway: routing, JWT, rate limiting, correlation IDs
-movie-search-service/   catalog search, cache-aside, availability proxy
-reservation-service/    inventory, holds, saga, reconciler, outbox, webhooks
-notification-service/   idempotent consumer, mock email, retries, dead letters
-mock-payment-provider/  fake PSP with idempotency, webhooks, failure injection
-common/                 correlation IDs, internal auth, JWT, event contract (no domain logic)
-infrastructure/         PostgreSQL init, Prometheus, Grafana
-load-tests/             k6 scenarios
-scripts/                demos, tokens, invariants, load-test runner
-docs/                   design docs and ADRs
-.claude/                Claude Code skills and agents used to build and review this project
+services/
+  api-gateway/            Spring Cloud Gateway: routing, JWT, rate limiting, correlation IDs
+  movie-search-service/   catalog search, cache-aside, availability proxy
+  reservation-service/    inventory, holds, saga, reconciler, outbox, webhooks
+  notification-service/   idempotent consumer, mock email, retries, dead letters
+  mock-payment-provider/  fake PSP with idempotency, webhooks, failure injection
+common/                   shared library: correlation IDs, internal auth, JWT, event contract (no domain logic)
+infrastructure/           PostgreSQL init, Prometheus, Grafana
+load-tests/               k6 scenarios
+scripts/                  demos, tokens, invariants, load-test runner
+docs/                     design docs and ADRs
+.claude/                  Claude Code skills and agents used to build and review this project
 ```
 
 Every service uses the same layered packages under `com.cinema.<service>` (a service has only the layers it needs).

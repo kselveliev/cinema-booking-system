@@ -49,7 +49,7 @@ A service **never** reads or writes another service's database. Cross-service da
 ```bash
 ./mvnw clean verify                         # unit + integration tests (Docker required for Testcontainers)
 ./mvnw test                                 # unit tests only (no Docker)
-./mvnw -pl reservation-service -am verify   # one module and its dependencies
+./mvnw -pl :reservation-service -am verify  # one module and its dependencies
 ./mvnw -Pstatic-analysis verify -DskipTests # Checkstyle + SpotBugs (Medium threshold)
 ./scripts/scan-dependencies.sh              # CycloneDX SBOM + OSV-Scanner (needs Docker)
 ./scripts/validate-docs.sh                  # links/anchors + render every Mermaid diagram (needs Docker)

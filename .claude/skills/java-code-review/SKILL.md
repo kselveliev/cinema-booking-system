@@ -20,7 +20,7 @@ allowed-tools: Read Grep Glob
 4. Then readability: naming, method length, dead code, comments that state *why* rather than *what*.
 
 ## Review criteria
-- Compiles under `./mvnw -q -pl <module> -am compile`.
+- Compiles under `./mvnw -q -pl :<module> -am compile`.
 - Uses records for DTOs, sealed types for outcomes, and exhaustive `switch`.
 - Uses constructor injection only.
 - Error responses are `ProblemDetail` with correct HTTP status.

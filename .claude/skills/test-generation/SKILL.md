@@ -19,7 +19,7 @@ description: Generate meaningful JUnit 5 tests for this repository, including un
 3. Arrange time with the injected test `Clock`, never with `Thread.sleep`, except when waiting for real async
    work (use Awaitility).
 4. Each failure-scenario test must prove that it **would fail** without the guarding code. Say how in a comment.
-5. Run it: `./mvnw -pl <module> -am verify -Dit.test=<ClassName>`. Report the real result.
+5. Run it: `./mvnw -pl :<module> -am verify -Dit.test=<ClassName>`. Report the real result.
 
 ## Review criteria
 - Deterministic: no reliance on scheduling order except under explicit latches.

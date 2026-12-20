@@ -32,8 +32,8 @@ jobs:
         with:
           name: test-reports
           path: |
-            */target/surefire-reports/
-            */target/failsafe-reports/
+            **/target/surefire-reports/
+            **/target/failsafe-reports/
           retention-days: 7
 
   static-analysis:
