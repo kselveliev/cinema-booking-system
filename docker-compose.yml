@@ -70,7 +70,7 @@ services:
       reservation-service: { condition: service_healthy }
     healthcheck:
       <<: *healthcheck
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:8090/actuator/health/readiness"]
 
   movie-search-service:
     <<: *service-defaults

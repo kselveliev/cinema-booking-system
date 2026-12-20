@@ -22,6 +22,8 @@ gateway:
     secret: ${JWT_SECRET}
 
 management:
+  server:
+    port: ${MANAGEMENT_PORT:8090}   # actuator off the public port; not published by docker-compose
   endpoints:
     web:
       exposure:

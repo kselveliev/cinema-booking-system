@@ -3,7 +3,7 @@
 source "$(dirname "$0")/lib.sh"
 TOKEN=$(dev_token user-1)
 step "Search movies"
-curl -sS "$GATEWAY/api/v1/movies?q=the" | jq -c '.items[0:3] | map({id, title})'
+curl -sS "$GATEWAY/api/v1/movies?name=the" | jq -c '.items[0:3] | map({id, title})'
 SCREENING=$(first_screening); echo "screening: $SCREENING"
 SEATS=$(free_seats "$SCREENING" 2); echo "seats: $SEATS"
 step "Reserve 2 seats"

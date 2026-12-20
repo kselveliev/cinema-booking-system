@@ -32,7 +32,8 @@ import org.testcontainers.containers.GenericContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "gateway.jwt.secret=" + GatewayIT.SECRET,
         "gateway.booking-rate=1",
-        "gateway.booking-burst=2"})
+        "gateway.booking-burst=2",
+        "management.server.port=0"})
 class GatewayIT {
 
     static final String SECRET = "gateway-test-secret-gateway-test-secret";
@@ -110,6 +111,12 @@ class GatewayIT {
         client.get().uri("/api/v1/reservations").header("Authorization", "Bearer " + jwt)
                 .header("X-Internal-Token", "forged").exchange().expectStatus().isOk();
         BACKEND.verify(0, anyRequestedFor(anyUrl()).withHeader("X-Internal-Token", equalTo("forged")));
+    }
+
+    @Test
+    void actuatorIsNotExposedOnThePublicPort() {
+        client.get().uri("/actuator/prometheus").exchange().expectStatus().value(s -> assertThat(s).isNotEqualTo(200));
+        client.get().uri("/actuator/gateway/routes").exchange().expectStatus().value(s -> assertThat(s).isNotEqualTo(200));
     }
 
     @Test

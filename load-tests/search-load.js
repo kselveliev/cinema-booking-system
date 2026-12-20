@@ -32,7 +32,7 @@ export default function (data) {
   let res;
   if (r < 0.5) {
     const q = TERMS[Math.floor(Math.random() * TERMS.length)];
-    res = http.get(`${BASE_URL}/api/v1/movies?q=${q}`, Object.assign({ tags: { kind: 'search' } }, p));
+    res = http.get(`${BASE_URL}/api/v1/movies?name=${q}`, Object.assign({ tags: { kind: 'search' } }, p));
   } else if (r < 0.8) {
     const day = new Date(Date.now() + (1 + Math.floor(Math.random() * 7)) * 86400000).toISOString().slice(0, 10);
     res = http.get(`${BASE_URL}/api/v1/screenings?date=${day}`, Object.assign({ tags: { kind: 'screenings' } }, p));

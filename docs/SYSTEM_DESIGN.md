@@ -21,7 +21,7 @@ time-limited hold; pay (authorize then capture); receive a confirmation; cancel 
 | No double booking | 0, absolute | Conditional SQL in PostgreSQL, the single source of truth ([ADR-0003](adr/0003-seat-locking-strategy.md)) |
 | No duplicate charge | 0, absolute | Idempotency keys per payment step, plus provider-side unique merchant reference |
 | Booking availability | Degrades, never lies | Fail fast (503) when payments are down instead of holding seats you cannot sell |
-| Read latency p95 | < 300 ms at peak (58 RPS) | Cache-aside in Redis; measured warm p95 25 ms ([load testing](LOAD_TESTING.md)) |
+| Read latency p95 | < 300 ms at peak (58 RPS) | Cache-aside in Redis; measured warm p95 93 ms ([load testing](LOAD_TESTING.md)) |
 | Ambiguous payments | Always converge | `PAYMENT_UNKNOWN`, reconciler, webhooks ([ADR-0006](adr/0006-payment-unknown-and-reconciliation.md)) |
 | Notifications | At least once, deduplicated | Transactional outbox + idempotent consumer ([ADR-0005](adr/0005-transactional-outbox.md)) |
 
@@ -351,7 +351,7 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    req[GET /api/v1/movies?q=..] --> cb{Redis breaker closed?}
+    req[GET /api/v1/movies?name=..] --> cb{Redis breaker closed?}
     cb -->|no| bh
     cb -->|yes| get[GET key with generation prefix]
     get -->|hit| ret[return cached]
