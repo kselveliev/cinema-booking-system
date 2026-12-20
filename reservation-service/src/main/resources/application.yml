@@ -1,0 +1,162 @@
+server:
+  port: 8082
+  shutdown: graceful
+
+spring:
+  application:
+    name: reservation-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${RESERVATION_DB_URL:jdbc:postgresql://localhost:5432/reservation_db}
+    username: ${RESERVATION_DB_USER:reservation_svc}
+    password: ${RESERVATION_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${RESERVATION_DB_POOL_SIZE:10}   # Little's Law sizing: docs/CAPACITY_ESTIMATION.md §4
+      connection-timeout: 2000
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+
+cinema:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-api:
+    token: ${INTERNAL_API_TOKEN}
+
+booking:
+  hold-ttl: ${BOOKING_HOLD_TTL:10m}
+  max-seats-per-reservation: 10
+  hold-tx-timeout-seconds: 5
+  lock-timeout: 2s                 # max wait behind a contended seat row before answering 409
+  deadlock-retries: 3
+  authorize-margin: 20s            # >= payment operation deadline: never start a call that can outlive the hold
+  capture-margin: 20s
+  not-attempted-backoff: 5s        # breaker open / bulkhead full: try again later
+  recovery-lease: 30s              # recovery job re-drives a step if not finished within this
+  in-flight-stale-after: 60s       # AUTH/CAPTURE_PENDING older than this => caller crashed => UNKNOWN
+  idempotency-retention: 24h
+  reconcile-initial-delay: 3s
+  reconcile-base-backoff: 2s
+  reconcile-max-backoff: 5m
+  reconcile-stuck-after-attempts: 10
+  metrics-refresh-interval: 10s
+  saga-executor:
+    core-size: 8
+    max-size: 16
+    queue-capacity: 200
+  jobs:
+    expiry-interval: 5s
+    recovery-interval: 5s
+    reconcile-interval: 5s
+
+payment:
+  provider:
+    base-url: ${PAYMENT_PROVIDER_URL:http://localhost:8084}
+    api-key: ${PAYMENT_PROVIDER_API_KEY}
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET}
+    connect-timeout: 1s
+    read-timeout: 2s               # per attempt
+    operation-deadline: 8s         # across all attempts (< authorize-margin)
+    webhook-tolerance: 5m
+
+notification:
+  base-url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+  connect-timeout: 1s
+  read-timeout: 2s
+
+outbox:
+  poll-interval: 500ms
+  batch-size: 50
+  lease: 30s
+  max-attempts: 10
+  base-backoff: 1s
+  max-backoff: 5m
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      paymentProvider:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: ${PAYMENT_CB_WINDOW:20}
+        minimum-number-of-calls: ${PAYMENT_CB_MIN_CALLS:10}
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 1500ms
+        slow-call-rate-threshold: 80
+        wait-duration-in-open-state: ${PAYMENT_CB_OPEN_DURATION:15s}
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - com.cinema.reservation.payment.ProviderCallException$Transient
+          - com.cinema.reservation.payment.ProviderCallException$DeadlineExceeded
+        ignore-exceptions:
+          - com.cinema.reservation.payment.ProviderCallException$Declined
+          - com.cinema.reservation.payment.ProviderCallException$Rejected
+          - io.github.resilience4j.bulkhead.BulkheadFullException
+          - io.github.resilience4j.ratelimiter.RequestNotPermitted
+  retry:
+    instances:
+      paymentProvider:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: true    # jitter: avoid synchronized retry waves
+        randomized-wait-factor: 0.5
+        retry-exceptions:
+          - com.cinema.reservation.payment.ProviderCallException$Transient
+      paymentProviderLookup:
+        max-attempts: 2
+        wait-duration: 200ms
+        retry-exceptions:
+          - com.cinema.reservation.payment.ProviderCallException$Transient
+  bulkhead:
+    instances:
+      paymentProvider:
+        max-concurrent-calls: 25       # Little's Law: degraded-peak concurrency, docs/CAPACITY_ESTIMATION.md §5
+        max-wait-duration: 100ms
+  ratelimiter:
+    instances:
+      paymentProvider:
+        limit-for-period: 50           # outgoing calls/s, below the provider's contractual limit
+        limit-refresh-period: 1s
+        timeout-duration: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,circuitbreakers,circuitbreakerevents,retries,bulkheads,ratelimiters
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    circuitbreakers:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    io.github.resilience4j: INFO
