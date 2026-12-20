@@ -85,6 +85,8 @@ Each service has its own database and login role. `PUBLIC` is revoked, so a serv
 another service's database ([ADR-0002](adr/0002-database-per-service.md)). One PostgreSQL instance hosts all four
 for laptop economy; moving a database to its own server is a configuration change.
 
+Services live in `services/`, the shared library in `libs/common`.
+
 | Module | Responsibility |
 |---|---|
 | `api-gateway` | Allow-listed routing, JWT validation, Redis token-bucket rate limiting (429), correlation IDs, access log. `/internal/**` is never routed. |

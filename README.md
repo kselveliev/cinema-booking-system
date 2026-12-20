@@ -137,7 +137,8 @@ docs/                     design docs and ADRs
 .claude/                  Claude Code skills and agents used to build and review this project
 ```
 
-Every service uses the same layered packages under `com.cinema.<service>` (a service has only the layers it needs).
+Every service uses the same layered packages under its base package, which matches its folder
+(`services/movie-search-service` → `com.cinema.moviesearch`); a service has only the layers it needs.
 For example, `reservation-service`:
 
 ```

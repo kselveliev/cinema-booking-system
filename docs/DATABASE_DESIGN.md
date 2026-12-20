@@ -3,7 +3,7 @@
 PostgreSQL 16. There are four databases, one per service, each with its own login role. `PUBLIC` is revoked on every
 database, so the services are physically unable to read each other's data
 ([ADR-0002](adr/0002-database-per-service.md), `infrastructure/postgres/init-databases.sh`). Schemas are managed by
-Flyway per service (`src/main/resources/db/migration`). Applied migrations are never edited.
+Flyway per service (`services/<service>/src/main/resources/db/migration`). Applied migrations are never edited.
 
 | Database | Owner role | Service | Persistence style |
 |---|---|---|---|

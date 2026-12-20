@@ -1,7 +1,7 @@
 # Failure Scenarios
 
-How the system behaves when each dependency fails, and how to reproduce it. "Test" names are integration tests
-under `*/src/test/java/**/it` or module test folders. "Demo" scripts run against `docker compose up`.
+How the system behaves when each dependency fails, and how to reproduce it. "Test" names are integration tests in
+`services/<service>/src/test/java/` (reservation-service keeps them in the `it` package). "Demo" scripts run against `docker compose up`.
 
 The mock provider's failure modes (`POST /admin/failure-mode`) exist **only** under the `dev-failure-injection`
 profile with `provider.admin.enabled=true` ([ADR-0006](adr/0006-payment-unknown-and-reconciliation.md),

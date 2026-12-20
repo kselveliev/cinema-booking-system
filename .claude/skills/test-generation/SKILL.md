@@ -12,7 +12,8 @@ description: Generate meaningful JUnit 5 tests for this repository, including un
    - **Unit** (`*Test.java`): pure logic such as state machine tables, error classification, retry predicates,
      backoff math. Mock only collaborators across a boundary.
    - **Integration** (`*IT.java`): anything involving SQL, transactions, locking, Redis or HTTP. Use the
-     module's `AbstractIntegrationTest` (Testcontainers + `@DynamicPropertySource`) and WireMock for the payment
+     module's integration-test base class where one exists (`AbstractReservationIT`, `AbstractProviderIT`;
+     Testcontainers + `@DynamicPropertySource`) and WireMock for the payment
      provider. **Never mock the database for locking tests.**
    - **Concurrency**: `ExecutorService` + a start `CountDownLatch` so all threads release together. Assert
      invariants from the database (count of BOOKED seats, distinct owners), not just return values.

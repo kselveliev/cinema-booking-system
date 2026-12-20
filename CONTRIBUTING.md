@@ -27,6 +27,12 @@ Read [CLAUDE.md](CLAUDE.md) first. Its non-negotiable rules apply to humans too,
 5. Open a PR. CI runs build, tests, static analysis, dependency scanning (OSV-Scanner), Docker image builds and docs
    validation.
 
+## Where code goes
+
+Services are in `services/`, shared code in `libs/common` (no domain logic). Inside a service, put each class in its
+layer package (`controller`, `service`, `repository`, `model`, `dto`, `client`, `scheduler`, `exception`, `config`,
+`filter`); see "Coding conventions" in [CLAUDE.md](CLAUDE.md).
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/): `feat(reservation): …`, `fix(gateway): …`, `docs: …`,
@@ -34,7 +40,7 @@ Read [CLAUDE.md](CLAUDE.md) first. Its non-negotiable rules apply to humans too,
 
 ## Migrations
 
-Flyway, per service, `V{n}__{description}.sql`. Never edit an applied migration. Every constraint and index ships with the
+Flyway, per service, in `services/<service>/src/main/resources/db/migration`, named `V{n}__{description}.sql`. Never edit an applied migration. Every constraint and index ships with the
 table. All SQL is parameterized.
 
 ## Load tests

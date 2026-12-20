@@ -33,14 +33,20 @@ Start with `docs/SYSTEM_DESIGN.md`. The progress checklist is `docs/IMPLEMENTATI
 
 ## Modules
 
-| Module | Responsibility | Owns data |
-|---|---|---|
-| `common` | Correlation IDs, internal-token filter, JWT decoding, `BookingEvent` contract, logging config. **No domain logic.** | n/a |
-| `api-gateway` | Routing, JWT validation, Redis rate limiting (429), correlation IDs, access log | Redis (rate buckets) |
-| `movie-search-service` | Movie, cinema and screening search; cache-aside; availability proxy | `catalog_db` |
-| `reservation-service` | Seat inventory, holds, reservation and payment state machines, Saga, reconciler, outbox | `reservation_db` |
-| `notification-service` | Idempotent event consumer, mock email, retry with backoff, dead letters, replay | `notification_db` |
-| `mock-payment-provider` | Fake external PSP: authorize, capture, cancel, refund, status, webhooks, failure injection | `payment_db` |
+Services live in `services/`, the shared library in `libs/`. A module's base package is its folder name without
+`-service` and without hyphens (`movie-search-service` → `com.cinema.moviesearch`).
+
+| Folder | Base package | Responsibility | Owns data |
+|---|---|---|---|
+| `libs/common` | `com.cinema.common` | Correlation IDs, internal-token filter, JWT decoding, `BookingEvent` contract, logging config. **No domain logic.** | n/a |
+| `services/api-gateway` | `com.cinema.apigateway` | Routing, JWT validation, Redis rate limiting (429), correlation IDs, access log | Redis (rate buckets) |
+| `services/movie-search-service` | `com.cinema.moviesearch` | Movie, cinema and screening search; cache-aside; availability proxy | `catalog_db` |
+| `services/reservation-service` | `com.cinema.reservation` | Seat inventory, holds, reservation and payment state machines, Saga, reconciler, outbox | `reservation_db` |
+| `services/notification-service` | `com.cinema.notification` | Idempotent event consumer, mock email, retry with backoff, dead letters, replay | `notification_db` |
+| `services/mock-payment-provider` | `com.cinema.mockpaymentprovider` | Fake external PSP: authorize, capture, cancel, refund, status, webhooks, failure injection | `payment_db` |
+
+Other top-level folders: `config/` (Checkstyle, SpotBugs), `infrastructure/` (PostgreSQL init, Prometheus, Grafana),
+`load-tests/` (k6), `scripts/` (demos and tooling), `docs/` (design docs and ADRs).
 
 A service **never** reads or writes another service's database. Cross-service data flows over HTTP APIs or events.
 
@@ -76,7 +82,7 @@ Unit tests are `*Test.java` (Surefire). Integration tests are `*IT.java` (Failsa
 
 ## Database migration conventions
 
-- Flyway, per service, in `src/main/resources/db/migration`, named `V{n}__{description}.sql`.
+- Flyway, per service, in `services/<service>/src/main/resources/db/migration`, named `V{n}__{description}.sql`.
 - **Never edit an applied migration**. Add a new one instead.
 - Each migration ships with its constraints and indexes. Every table has `created_at`, and mutable tables have `updated_at`.
 - Seed data uses deterministic UUIDs (`md5(...)::uuid`) so that catalog and inventory IDs agree across databases.
