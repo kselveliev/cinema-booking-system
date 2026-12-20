@@ -135,6 +135,21 @@ docs/                   design docs and ADRs
 .claude/                Claude Code skills and agents used to build and review this project
 ```
 
+Every service uses the same layered packages under `com.cinema.<service>` (a service has only the layers it needs).
+For example, `reservation-service`:
+
+```
+controller/   REST endpoints: reservations, admin, internal availability, payment webhooks
+service/      business logic: BookingService (holds), BookingSaga, PaymentOutcomeApplier, outbox event writer
+scheduler/    @Scheduled jobs: hold expiry, saga recovery, payment reconciliation, outbox relay
+client/       payment provider client (Resilience4j) and its error classification
+repository/   JDBC data access: reservations, seats, payments, idempotency, outbox, processed webhooks
+model/        rows and state machines (ReservationStatus, PaymentStatus)
+dto/          API request/response records
+exception/    domain exceptions and the RFC 9457 GlobalExceptionHandler
+config/       Spring wiring and @ConfigurationProperties
+```
+
 ## Known limitations
 
 Single PostgreSQL without HA; HS256 shared-secret JWTs minted by a dev script; static internal token instead of mTLS;

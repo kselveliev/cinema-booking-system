@@ -1,5 +1,6 @@
 package com.cinema.provider.config;
 
+import com.cinema.provider.filter.ApiKeyFilter;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;

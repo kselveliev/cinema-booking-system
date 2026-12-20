@@ -3,8 +3,8 @@ package com.cinema.notification;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.cinema.common.events.BookingEvent;
-import com.cinema.notification.delivery.MockEmailSender;
-import com.cinema.notification.delivery.NotificationSender;
+import com.cinema.notification.client.MockEmailSender;
+import com.cinema.notification.scheduler.NotificationSender;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
 import java.time.Instant;

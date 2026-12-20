@@ -6,8 +6,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cinema.reservation.outbox.OutboxPublisher;
-import com.cinema.reservation.outbox.OutboxRepository;
+import com.cinema.reservation.repository.OutboxRepository;
+import com.cinema.reservation.scheduler.OutboxPublisher;
 import com.cinema.reservation.support.AbstractReservationIT;
 import java.time.Duration;
 import java.util.UUID;

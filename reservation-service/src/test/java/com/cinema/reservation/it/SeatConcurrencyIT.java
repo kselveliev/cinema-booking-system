@@ -4,9 +4,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cinema.reservation.saga.BookingSaga;
-import com.cinema.reservation.saga.HoldExpiryJob;
-import com.cinema.reservation.saga.PaymentOutcomeApplier;
+import com.cinema.reservation.scheduler.HoldExpiryJob;
+import com.cinema.reservation.service.BookingSaga;
+import com.cinema.reservation.service.PaymentOutcomeApplier;
 import com.cinema.reservation.support.AbstractReservationIT;
 import com.cinema.reservation.support.ProviderStubs;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -162,9 +162,9 @@ class SeatConcurrencyIT extends AbstractReservationIT {
             });
             Future<?> capture = pool.submit(() -> {
                 start.await();
-                applier.applyCaptureResult(id, new com.cinema.reservation.payment.ProviderResult.Success(
-                        new com.cinema.reservation.payment.ProviderModels.ProviderPayment(pid, id.toString(),
-                                com.cinema.reservation.payment.ProviderModels.ProviderPaymentStatus.CAPTURED, 1200, "EUR")), 1);
+                applier.applyCaptureResult(id, new com.cinema.reservation.client.ProviderResult.Success(
+                        new com.cinema.reservation.client.ProviderModels.ProviderPayment(pid, id.toString(),
+                                com.cinema.reservation.client.ProviderModels.ProviderPaymentStatus.CAPTURED, 1200, "EUR")), 1);
                 saga.advance(id);
                 return null;
             });

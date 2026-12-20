@@ -3,7 +3,7 @@ package com.cinema.reservation.it;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.cinema.common.security.WebhookSignature;
-import com.cinema.reservation.saga.HoldExpiryJob;
+import com.cinema.reservation.scheduler.HoldExpiryJob;
 import com.cinema.reservation.support.AbstractReservationIT;
 import com.cinema.reservation.support.ProviderStubs;
 import com.fasterxml.jackson.databind.JsonNode;

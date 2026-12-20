@@ -94,11 +94,11 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
         record-exceptions:
-          - com.cinema.reservation.payment.ProviderCallException$Transient
-          - com.cinema.reservation.payment.ProviderCallException$DeadlineExceeded
+          - com.cinema.reservation.client.ProviderCallException$Transient
+          - com.cinema.reservation.client.ProviderCallException$DeadlineExceeded
         ignore-exceptions:
-          - com.cinema.reservation.payment.ProviderCallException$Declined
-          - com.cinema.reservation.payment.ProviderCallException$Rejected
+          - com.cinema.reservation.client.ProviderCallException$Declined
+          - com.cinema.reservation.client.ProviderCallException$Rejected
           - io.github.resilience4j.bulkhead.BulkheadFullException
           - io.github.resilience4j.ratelimiter.RequestNotPermitted
   retry:
@@ -111,12 +111,12 @@ resilience4j:
         enable-randomized-wait: true    # jitter: avoid synchronized retry waves
         randomized-wait-factor: 0.5
         retry-exceptions:
-          - com.cinema.reservation.payment.ProviderCallException$Transient
+          - com.cinema.reservation.client.ProviderCallException$Transient
       paymentProviderLookup:
         max-attempts: 2
         wait-duration: 200ms
         retry-exceptions:
-          - com.cinema.reservation.payment.ProviderCallException$Transient
+          - com.cinema.reservation.client.ProviderCallException$Transient
   bulkhead:
     instances:
       paymentProvider:

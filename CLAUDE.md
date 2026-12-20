@@ -64,7 +64,11 @@ Unit tests are `*Test.java` (Surefire). Integration tests are `*IT.java` (Failsa
 
 - Java 21: records for DTOs and value types, sealed interfaces for outcome types, `switch` pattern matching.
 - Constructor injection only. No field `@Autowired`.
-- Packages are organized by feature (`reservation`, `payment`, `outbox`, …), not by layer.
+- Every service uses the same **layered** package layout under its base package (only the layers it needs):
+  `controller` (REST endpoints) · `service` (business logic, saga) · `repository` (data access) ·
+  `model` (entities, rows, state enums) · `dto` (API request/response records) · `client` (outbound calls) ·
+  `scheduler` (`@Scheduled` jobs) · `exception` (exceptions + `GlobalExceptionHandler`) · `config` (Spring wiring,
+  `@ConfigurationProperties`) · `filter` (servlet/gateway filters). The `*Application` class stays in the base package.
 - Money is `long amountMinor` plus a `String currency`. Never `double`.
 - Time comes from an injected `java.time.Clock` so tests can control expiry.
 - Errors are RFC 9457 Problem Details (`ProblemDetail`) with a stable `type` URI.

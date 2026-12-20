@@ -6,9 +6,9 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cinema.reservation.saga.HoldExpiryJob;
-import com.cinema.reservation.saga.PaymentReconciler;
-import com.cinema.reservation.saga.SagaRecoveryJob;
+import com.cinema.reservation.scheduler.HoldExpiryJob;
+import com.cinema.reservation.scheduler.PaymentReconciler;
+import com.cinema.reservation.scheduler.SagaRecoveryJob;
 import com.cinema.reservation.support.AbstractReservationIT;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.github.tomakehurst.wiremock.http.Fault;

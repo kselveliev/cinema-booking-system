@@ -1,7 +1,6 @@
 package com.cinema.reservation.config;
 
 import com.cinema.common.security.InternalApiTokenFilter;
-import com.cinema.reservation.payment.PaymentProviderProperties;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;

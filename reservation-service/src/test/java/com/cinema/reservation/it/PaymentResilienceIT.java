@@ -8,11 +8,11 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cinema.reservation.domain.PaymentStatus;
-import com.cinema.reservation.payment.PaymentProviderClient;
-import com.cinema.reservation.payment.PaymentRow;
-import com.cinema.reservation.payment.ProviderResult;
-import com.cinema.reservation.saga.PaymentReconciler;
+import com.cinema.reservation.client.PaymentProviderClient;
+import com.cinema.reservation.client.ProviderResult;
+import com.cinema.reservation.model.PaymentRow;
+import com.cinema.reservation.model.PaymentStatus;
+import com.cinema.reservation.scheduler.PaymentReconciler;
 import com.cinema.reservation.support.AbstractReservationIT;
 import com.cinema.reservation.support.ProviderStubs;
 import com.fasterxml.jackson.databind.JsonNode;
