@@ -16,7 +16,7 @@
     </Match>
     <!-- Read-only JPA entities: Hibernate populates fields reflectively; there are deliberately no setters. -->
     <Match>
-        <Package name="com.cinema.search.model"/>
+        <Package name="com.cinema.moviesearch.model"/>
         <Bug pattern="UWF_UNWRITTEN_FIELD"/>
     </Match>
 </FindBugsFilter>
