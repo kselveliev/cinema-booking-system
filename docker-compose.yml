@@ -10,7 +10,7 @@ x-service-defaults: &service-defaults
   deploy:
     resources:
       limits:
-        memory: 400m
+        memory: 448m
 
 x-healthcheck: &healthcheck
   interval: 10s

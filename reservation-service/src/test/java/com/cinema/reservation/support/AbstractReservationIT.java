@@ -38,6 +38,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
         "payment.provider.webhook-secret=test-webhook-secret",
         "cinema.internal-api.token=test-internal-token-123",
         // One scenario's own retries (3 failures) must not open the breaker; the breaker test produces 6 in a row.
+        "resilience4j.circuitbreaker.instances.paymentProvider.sliding-window-type=COUNT_BASED",
         "resilience4j.circuitbreaker.instances.paymentProvider.sliding-window-size=6",
         "resilience4j.circuitbreaker.instances.paymentProvider.minimum-number-of-calls=6",
         "resilience4j.circuitbreaker.instances.paymentProvider.failure-rate-threshold=80",

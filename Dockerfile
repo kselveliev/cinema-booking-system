@@ -26,5 +26,7 @@ WORKDIR /app
 COPY --from=build /app.jar app.jar
 USER app
 # Heap is capped so the whole stack fits on a laptop; container memory limits are set in docker-compose.yml.
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+ExitOnOutOfMemoryError"
+# G1 is explicit: in a small container JVM ergonomics pick SerialGC, whose full collections froze the mock
+# provider for 3.4 s during a load test and tripped the payment circuit breaker (docs/LOAD_TESTING.md).
+ENV JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

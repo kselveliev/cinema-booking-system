@@ -14,6 +14,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionTimedOutException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -22,6 +26,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /** RFC 9457 Problem Details with stable {@code type} URIs that clients can branch on. */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private static final String TYPE_BASE = "https://cinema.example.com/problems/";
 
@@ -62,6 +68,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail pd = problem(HttpStatus.SERVICE_UNAVAILABLE, "payments-unavailable", "Payments unavailable",
                 e.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "15").body(pd);
+    }
+
+    /**
+     * Connection pool exhausted (or the hold transaction timed out): the service is saturated. Shed load with a
+     * retryable 503 instead of a 500. The request had no effect: its transaction never started or was rolled back.
+     */
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class,
+            TransactionTimedOutException.class, QueryTimeoutException.class})
+    ResponseEntity<ProblemDetail> overloaded(Exception e) {
+        log.warn("Shedding load: {}", e.getMessage());
+        ProblemDetail pd = problem(HttpStatus.SERVICE_UNAVAILABLE, "overloaded", "Service overloaded",
+                "The booking service is saturated; retry shortly with the same Idempotency-Key");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "1").body(pd);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

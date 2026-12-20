@@ -147,16 +147,22 @@ public class BookingService {
             return new TxOutcome(existing.reservationId(), true);
         }
 
-        Instant startsAt = jdbc.sql("SELECT starts_at FROM screening WHERE id = :id").param("id", request.screeningId())
-                .query((rs, i) -> rs.getTimestamp(1).toInstant()).optional()
-                .orElseThrow(() -> new InvalidReservationException("Unknown screening " + request.screeningId()));
-        Instant dbNow = jdbc.sql("SELECT now()").query((rs, i) -> rs.getTimestamp(1).toInstant()).single();
-        if (!startsAt.isAfter(dbNow)) {
+        // One round trip for screening existence, "already started" (DB clock) and customer existence.
+        record Preconditions(Boolean started, boolean userExists) {
+        }
+        Preconditions pre = jdbc.sql("""
+                        SELECT (SELECT starts_at <= now() FROM screening WHERE id = :s) AS started,
+                               EXISTS (SELECT 1 FROM app_user WHERE id = :u) AS user_exists
+                        """)
+                .param("s", request.screeningId()).param("u", userId)
+                .query((rs, i) -> new Preconditions((Boolean) rs.getObject(1), rs.getBoolean(2))).single();
+        if (pre.started() == null) {
+            throw new InvalidReservationException("Unknown screening " + request.screeningId());
+        }
+        if (pre.started()) {
             throw new InvalidReservationException("Screening has already started");
         }
-        boolean userExists = jdbc.sql("SELECT count(*) FROM app_user WHERE id = :u").param("u", userId)
-                .query(Long.class).single() > 0;
-        if (!userExists) {
+        if (!pre.userExists()) {
             throw new InvalidReservationException("Unknown customer account");
         }
         SeatInventoryRepository.SeatValidation validation = seats.validate(request.screeningId(), seatIds);

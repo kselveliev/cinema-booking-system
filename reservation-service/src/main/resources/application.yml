@@ -82,9 +82,11 @@ resilience4j:
   circuitbreaker:
     instances:
       paymentProvider:
-        sliding-window-type: COUNT_BASED
-        sliding-window-size: ${PAYMENT_CB_WINDOW:20}
-        minimum-number-of-calls: ${PAYMENT_CB_MIN_CALLS:10}
+        # Time-based: a 20-call COUNT window spans < 1 s at peak load, so one GC pause anywhere opened the
+        # breaker (load test finding, docs/LOAD_TESTING.md). 10 s opens on sustained degradation only.
+        sliding-window-type: TIME_BASED
+        sliding-window-size: ${PAYMENT_CB_WINDOW_SECONDS:10}
+        minimum-number-of-calls: ${PAYMENT_CB_MIN_CALLS:20}
         failure-rate-threshold: 50
         slow-call-duration-threshold: 1500ms
         slow-call-rate-threshold: 80
@@ -125,7 +127,9 @@ resilience4j:
       paymentProvider:
         limit-for-period: 50           # outgoing calls/s, below the provider's contractual limit
         limit-refresh-period: 1s
-        timeout-duration: 0
+        # Wait briefly for a permit instead of rejecting micro-bursts outright. With 0, the k6 throughput run
+        # (docs/LOAD_TESTING.md) saw 74 rejections at 24 calls/s average; each pushed a saga back by 5 s.
+        timeout-duration: ${PAYMENT_RATE_LIMIT_WAIT:500ms}
 
 management:
   endpoints:
