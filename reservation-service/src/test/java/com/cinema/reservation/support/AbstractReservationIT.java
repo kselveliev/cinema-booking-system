@@ -46,6 +46,8 @@ import org.testcontainers.containers.PostgreSQLContainer;
         "resilience4j.circuitbreaker.instances.paymentProvider.permitted-number-of-calls-in-half-open-state=2",
         "resilience4j.retry.instances.paymentProvider.wait-duration=50ms",
         "spring.datasource.hikari.maximum-pool-size=20",
+        // Locking tests assert exact 202/409 outcomes; a slow CI box must queue, not shed (503 is tested separately).
+        "spring.datasource.hikari.connection-timeout=15000",
         "outbox.max-attempts=2",
         "outbox.base-backoff=10ms",
         "outbox.max-backoff=20ms",

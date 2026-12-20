@@ -49,7 +49,7 @@ public class OutboxRepository {
                             FOR UPDATE SKIP LOCKED)
                         RETURNING o.id, o.aggregate_id, o.event_type, o.payload::text AS payload, o.attempts
                         """)
-                .param("owner", owner).param("lease", (double) lease.toSeconds()).param("limit", limit)
+                .param("owner", owner).param("lease", lease.toMillis() / 1000.0).param("limit", limit)
                 .query((rs, i) -> new OutboxRow(rs.getObject("id", UUID.class), rs.getObject("aggregate_id", UUID.class),
                         rs.getString("event_type"), rs.getString("payload"), rs.getInt("attempts")))
                 .list();
