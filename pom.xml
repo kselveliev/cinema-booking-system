@@ -20,6 +20,7 @@
 
     <modules>
         <module>common</module>
+        <module>api-gateway</module>
         <module>movie-search-service</module>
         <module>reservation-service</module>
         <module>notification-service</module>

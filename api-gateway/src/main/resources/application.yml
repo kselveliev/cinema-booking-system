@@ -1,0 +1,37 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 250ms
+
+gateway:
+  search-uri: ${SEARCH_SERVICE_URL:http://localhost:8081}
+  reservation-uri: ${RESERVATION_SERVICE_URL:http://localhost:8082}
+  read-rate: ${GATEWAY_READ_RATE:50}        # tokens/s per user (or per IP when anonymous)
+  read-burst: ${GATEWAY_READ_BURST:100}
+  booking-rate: ${GATEWAY_BOOKING_RATE:2}   # reservation creations/s per user
+  booking-burst: ${GATEWAY_BOOKING_BURST:5}
+  jwt:
+    secret: ${JWT_SECRET}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    health:
+      probes:
+        enabled: true
+    gateway:
+      access: read_only
+  metrics:
+    tags:
+      application: ${spring.application.name}
