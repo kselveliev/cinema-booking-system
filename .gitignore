@@ -1,0 +1,26 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+
+# Secrets / local env
+.env
+*.pem
+*.key
+
+# Load test outputs (summaries are committed deliberately under load-tests/results/*.md)
+load-tests/results/*.json
+
+# Claude Code local settings
+.claude/settings.local.json
