@@ -22,6 +22,7 @@
         <module>common</module>
         <module>movie-search-service</module>
         <module>reservation-service</module>
+        <module>notification-service</module>
         <module>mock-payment-provider</module>
     </modules>
 

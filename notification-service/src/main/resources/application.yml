@@ -1,0 +1,46 @@
+server:
+  port: 8083
+  shutdown: graceful
+
+spring:
+  application:
+    name: notification-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${NOTIFICATION_DB_URL:jdbc:postgresql://localhost:5432/notification_db}
+    username: ${NOTIFICATION_DB_USER:notification_svc}
+    password: ${NOTIFICATION_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+cinema:
+  internal-api:
+    token: ${INTERNAL_API_TOKEN}
+
+notification:
+  max-attempts: 5
+  base-backoff: 1s
+  max-backoff: 5m
+  lease: 30s
+  batch-size: 50
+  poll-interval: 1s
+  email-failure-rate: ${EMAIL_FAILURE_RATE:0.0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
