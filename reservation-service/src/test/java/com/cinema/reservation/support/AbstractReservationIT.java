@@ -37,15 +37,18 @@ import org.testcontainers.containers.PostgreSQLContainer;
         "payment.provider.api-key=test-provider-key",
         "payment.provider.webhook-secret=test-webhook-secret",
         "cinema.internal-api.token=test-internal-token-123",
-        "resilience4j.circuitbreaker.instances.paymentProvider.sliding-window-size=4",
-        "resilience4j.circuitbreaker.instances.paymentProvider.minimum-number-of-calls=4",
+        // One scenario's own retries (3 failures) must not open the breaker; the breaker test produces 6 in a row.
+        "resilience4j.circuitbreaker.instances.paymentProvider.sliding-window-size=6",
+        "resilience4j.circuitbreaker.instances.paymentProvider.minimum-number-of-calls=6",
+        "resilience4j.circuitbreaker.instances.paymentProvider.failure-rate-threshold=80",
         "resilience4j.circuitbreaker.instances.paymentProvider.wait-duration-in-open-state=2s",
         "resilience4j.circuitbreaker.instances.paymentProvider.permitted-number-of-calls-in-half-open-state=2",
         "resilience4j.retry.instances.paymentProvider.wait-duration=50ms",
         "spring.datasource.hikari.maximum-pool-size=20",
         "outbox.max-attempts=2",
         "outbox.base-backoff=10ms",
-        "outbox.max-backoff=20ms"
+        "outbox.max-backoff=20ms",
+        "booking.reconcile-initial-delay=0s"
 })
 public abstract class AbstractReservationIT {
 
@@ -155,6 +158,23 @@ public abstract class AbstractReservationIT {
     protected void awaitStatus(UUID reservationId, String expected) {
         await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(50))
                 .until(() -> expected.equals(status(reservationId)));
+    }
+
+    /** Makes every payment awaiting reconciliation due now (instead of waiting for its backoff). */
+    protected void makeReconciliationDue() {
+        jdbc.update("UPDATE payment SET next_reconcile_at = now() WHERE next_reconcile_at IS NOT NULL");
+    }
+
+    protected UUID reserveAndGetId(int userN, List<UUID> seatIds) {
+        ResponseEntity<JsonNode> r = reserve(user(userN), key(), seatScreening(seatIds.get(0)), seatIds);
+        if (r.getStatusCode().value() != 202) {
+            throw new IllegalStateException("Reservation failed: " + r);
+        }
+        return UUID.fromString(r.getBody().get("id").asText());
+    }
+
+    protected UUID seatScreening(UUID seatId) {
+        return futureScreening();
     }
 
     protected static String key() {
