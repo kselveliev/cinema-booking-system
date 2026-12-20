@@ -1,0 +1,127 @@
+server:
+  port: 8081
+  shutdown: graceful
+
+spring:
+  application:
+    name: movie-search-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/catalog_db}
+    username: ${CATALOG_DB_USER:catalog_svc}
+    password: ${CATALOG_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10        # see docs/CAPACITY_ESTIMATION.md §4
+      connection-timeout: 2000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 250ms               # a slow Redis must not make browsing slow
+      connect-timeout: 250ms
+  mvc:
+    problemdetails:
+      enabled: true
+
+cinema:
+  jwt:
+    secret: ${JWT_SECRET}
+  internal-api:
+    token: ${INTERNAL_API_TOKEN}
+
+catalog:
+  reservation-service:
+    base-url: ${RESERVATION_SERVICE_URL:http://localhost:8082}
+    connect-timeout: 500ms
+    read-timeout: 1s
+  cache:
+    movie-ttl: 10m
+    search-ttl: 5m
+    cinema-ttl: 1h
+    screening-ttl: 2m
+    availability-ttl: 2s
+    availability-stale-ttl: 10m
+    ttl-jitter: 0.1               # +/-10% to avoid synchronized expiry
+    lock-ttl: 3s
+    lock-wait-max: 300ms
+    lock-poll-interval: 25ms
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      redis:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+      reservationService:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 800ms
+        slow-call-rate-threshold: 80
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+  retry:
+    instances:
+      reservationService:
+        max-attempts: 2
+        wait-duration: 100ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: true
+        randomized-wait-factor: 0.5
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+          - org.springframework.web.client.HttpClientErrorException
+  bulkhead:
+    instances:
+      cacheLoader:
+        max-concurrent-calls: 20   # bounds origin load when Redis is down (load shedding beyond this)
+        max-wait-duration: 50ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,circuitbreakers,bulkheads,retries
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      group:
+        readiness:
+          # Redis is NOT part of readiness: the service degrades gracefully without it.
+          include: readinessState,db
+  health:
+    redis:
+      enabled: true
+    circuitbreakers:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: ${spring.application.name}
+  tracing:
+    sampling:
+      probability: 1.0
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
