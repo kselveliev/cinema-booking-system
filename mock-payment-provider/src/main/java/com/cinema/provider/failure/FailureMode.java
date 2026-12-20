@@ -20,7 +20,10 @@ public enum FailureMode {
     RANDOM_TRANSIENT,
     /** Every endpoint, including status lookups, answers 503 (persistent outage). */
     OUTAGE,
-    /** Process and commit, then hold the response past the client's timeout and fail it: "charged but response lost". */
+    /**
+     * Process and commit, then hold the response past the client's timeout and fail it: "charged but response lost".
+     * Webhooks for affected payments are delayed by 60 s, so the merchant has to reconcile via status lookup.
+     */
     LOST_RESPONSE,
     /** Authorize returns PENDING; the final status arrives later via webhook (and status lookup). */
     DELAYED_CONFIRMATION,

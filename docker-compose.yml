@@ -1,0 +1,167 @@
+# Local full stack. All ports bind to 127.0.0.1 only. Secrets come from .env (run ./scripts/init-env.sh).
+# The mock payment provider runs with the dev-failure-injection profile here, which is a DEV-ONLY setup.
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  environment: &common-env
+    SPRING_PROFILES_ACTIVE: json-logs
+    JWT_SECRET: ${JWT_SECRET:?run ./scripts/init-env.sh}
+    INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?run ./scripts/init-env.sh}
+  deploy:
+    resources:
+      limits:
+        memory: 400m
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 12
+  start_period: 40s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./scripts/init-env.sh}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      RESERVATION_DB_PASSWORD: ${RESERVATION_DB_PASSWORD}
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+      - ./infrastructure/postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api-gateway:
+    <<: *service-defaults
+    build: { context: ., args: { MODULE: api-gateway } }
+    image: cinema/api-gateway:local
+    environment:
+      <<: *common-env
+      REDIS_HOST: redis
+      SEARCH_SERVICE_URL: http://movie-search-service:8081
+      RESERVATION_SERVICE_URL: http://reservation-service:8082
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      redis: { condition: service_healthy }
+      movie-search-service: { condition: service_healthy }
+      reservation-service: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health/readiness"]
+
+  movie-search-service:
+    <<: *service-defaults
+    build: { context: ., args: { MODULE: movie-search-service } }
+    image: cinema/movie-search-service:local
+    environment:
+      <<: *common-env
+      CATALOG_DB_URL: jdbc:postgresql://postgres:5432/catalog_db
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD}
+      REDIS_HOST: redis
+      RESERVATION_SERVICE_URL: http://reservation-service:8082
+    ports: ["127.0.0.1:8081:8081"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/actuator/health/readiness"]
+
+  reservation-service:
+    <<: *service-defaults
+    build: { context: ., args: { MODULE: reservation-service } }
+    image: cinema/reservation-service:local
+    environment:
+      <<: *common-env
+      RESERVATION_DB_URL: jdbc:postgresql://postgres:5432/reservation_db
+      RESERVATION_DB_PASSWORD: ${RESERVATION_DB_PASSWORD}
+      PAYMENT_PROVIDER_URL: http://mock-payment-provider:8084
+      PAYMENT_PROVIDER_API_KEY: ${PAYMENT_PROVIDER_API_KEY}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+      NOTIFICATION_SERVICE_URL: http://notification-service:8083
+      BOOKING_HOLD_TTL: ${BOOKING_HOLD_TTL:-10m}
+    ports: ["127.0.0.1:8082:8082"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/actuator/health/readiness"]
+
+  notification-service:
+    <<: *service-defaults
+    build: { context: ., args: { MODULE: notification-service } }
+    image: cinema/notification-service:local
+    environment:
+      <<: *common-env
+      NOTIFICATION_DB_URL: jdbc:postgresql://postgres:5432/notification_db
+      NOTIFICATION_DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+    ports: ["127.0.0.1:8083:8083"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8083/actuator/health/readiness"]
+
+  mock-payment-provider:
+    <<: *service-defaults
+    build: { context: ., args: { MODULE: mock-payment-provider } }
+    image: cinema/mock-payment-provider:local
+    environment:
+      SPRING_PROFILES_ACTIVE: json-logs,dev-failure-injection   # DEV ONLY: exposes /admin/failure-mode
+      PAYMENT_DB_URL: jdbc:postgresql://postgres:5432/payment_db
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD}
+      PAYMENT_PROVIDER_API_KEY: ${PAYMENT_PROVIDER_API_KEY}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+      PAYMENT_WEBHOOK_URL: http://reservation-service:8082/api/v1/payments/webhooks
+    ports: ["127.0.0.1:8084:8084"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-qO-", "http://localhost:8084/actuator/health/readiness"]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=2d"]
+    volumes:
+      - ./infrastructure/prometheus:/etc/prometheus:ro
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?run ./scripts/init-env.sh}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3001}:3000"]   # 3001 avoids clashing with local dev servers
+    depends_on: [prometheus]
+
+volumes:
+  pgdata:

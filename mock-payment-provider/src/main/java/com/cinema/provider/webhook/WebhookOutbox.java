@@ -42,7 +42,10 @@ public class WebhookOutbox {
         int copies = failures.isActive(FailureMode.DUPLICATE_WEBHOOKS, Operation.AUTHORIZE) ? 3 : 1;
         Duration delay = failures.isActive(FailureMode.OUT_OF_ORDER_WEBHOOKS, Operation.AUTHORIZE)
                 && "payment.authorized".equals(eventType)
-                ? Duration.ofMillis(Math.max(failures.delayMs(), 3_000)) : Duration.ZERO;
+                ? Duration.ofMillis(Math.max(failures.delayMs(), 3_000))
+                // During a lost-response incident the webhook channel is degraded too: the merchant must reconcile.
+                : failures.isActive(FailureMode.LOST_RESPONSE, Operation.AUTHORIZE) ? Duration.ofSeconds(60)
+                : Duration.ZERO;
         for (int i = 0; i < copies; i++) {
             jdbc.sql("""
                             INSERT INTO webhook_delivery (id, event_id, event_type, payment_id, payload, next_attempt_at)

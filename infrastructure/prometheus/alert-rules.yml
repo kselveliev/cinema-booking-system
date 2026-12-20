@@ -1,0 +1,61 @@
+# Alert rules. No Alertmanager in the local stack: alerts are visible at http://localhost:9090/alerts.
+groups:
+  - name: booking-correctness
+    rules:
+      - alert: ReservationsStuckInPaymentUnknown
+        expr: booking_reservations_payment_unknown > 0
+        for: 10m
+        labels: { severity: page }
+        annotations:
+          summary: "Reservations stuck in PAYMENT_UNKNOWN for >10m"
+          runbook: "docs/FAILURE_SCENARIOS.md#payment-timeout-lost-response"
+      - alert: ReconciliationStuck
+        expr: booking_reconciliation_stuck > 0
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Payments failed reconciliation repeatedly (refund/void not converging)"
+          runbook: "docs/FAILURE_SCENARIOS.md#refund-failure"
+      - alert: OutboxDeadLetters
+        expr: booking_outbox_dead > 0
+        for: 1m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Outbox events dead-lettered; replay via POST /api/v1/admin/outbox/replay-dead"
+      - alert: OutboxBacklogGrowing
+        expr: booking_outbox_backlog > 100
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Outbox backlog >100 for 5m (notification service down or slow)"
+
+  - name: resilience
+    rules:
+      - alert: PaymentCircuitOpen
+        expr: max(resilience4j_circuitbreaker_state{name="paymentProvider", state="open"}) == 1
+        for: 1m
+        labels: { severity: page }
+        annotations:
+          summary: "Payment provider circuit breaker OPEN; new bookings are rejected with 503"
+      - alert: PaymentProviderErrorRateHigh
+        expr: |
+          sum(rate(booking_payment_provider_calls_total{outcome!~"success|declined"}[5m]))
+            / clamp_min(sum(rate(booking_payment_provider_calls_total[5m])), 1e-9) > 0.2
+        for: 5m
+        labels: { severity: ticket }
+        annotations:
+          summary: "More than 20% of payment provider calls fail"
+      - alert: NotificationDeadLetters
+        expr: notification_dead > 0
+        for: 1m
+        labels: { severity: ticket }
+        annotations:
+          summary: "Notifications dead-lettered; replay via /internal/admin/notifications/replay-failed"
+      - alert: HighGateway5xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{application="api-gateway", status=~"5.."}[5m]))
+            / clamp_min(sum(rate(http_server_requests_seconds_count{application="api-gateway"}[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: { severity: page }
+        annotations:
+          summary: "Gateway 5xx rate above 5%"
