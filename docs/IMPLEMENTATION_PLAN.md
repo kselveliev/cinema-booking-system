@@ -18,7 +18,7 @@ Status legend: `[x]` done and verified · `[~]` partially done · `[ ]` not star
 | 12 | Load testing | [x] | k6 via Docker; all runs recorded, including failures; 5 findings fixed ([LOAD_TESTING.md](LOAD_TESTING.md)) |
 | 13 | Documentation and architectural review | [x] | 13 docs + 9 ADRs; 16 Mermaid diagrams render; links and anchors checked (`scripts/validate-docs.sh`) |
 | 14 | Security review | [x] | [SECURITY.md](SECURITY.md); log scan clean; gateway actuator fix; SpotBugs (Medium) 0; dependency CVEs patched (SBOM + OSV: 0 open, 4 documented not-applicable) |
-| 15 | GitHub publication | [ ] | Waiting for the owner's confirmation of account, visibility and repository name |
+| 15 | GitHub publication | [x] | Public repository `kselveliev/cinema-booking-system` (owner-confirmed); MIT license; commits use the GitHub no-reply address |
 
 ## Defects found by verification (all fixed)
 
@@ -50,4 +50,3 @@ Status legend: `[x]` done and verified · `[~]` partially done · `[ ]` not star
 | 8 | Swagger UI and service actuators enabled on service ports | Information exposure if ports were public (they bind to 127.0.0.1) | Disable in production profile; management port on all services |
 | 9 | No multi-instance or soak test | Lease and `SKIP LOCKED` paths are covered by tests, not by multi-instance load | Run 2+ reservation instances under k6 |
 | 10 | Repository lives in an iCloud-synced folder (`~/Documents`); iCloud created conflict copies ("… 2.class") in `target/` once | Broken builds; risk to `.git` | Move the working copy outside iCloud-synced folders |
-| 11 | No license chosen | Others cannot legally reuse the code | Owner to choose (for example MIT or Apache-2.0) |

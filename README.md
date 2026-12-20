@@ -143,4 +143,4 @@ numbers come from one laptop. Full list: [docs/IMPLEMENTATION_PLAN.md](docs/IMPL
 
 ---
 
-Portfolio project; not affiliated with any real cinema or payment provider. No license has been chosen yet.
+Portfolio project; not affiliated with any real cinema or payment provider. Licensed under the [MIT License](LICENSE).
