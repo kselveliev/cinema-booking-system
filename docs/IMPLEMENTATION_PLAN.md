@@ -34,6 +34,7 @@ Status legend: `[x]` done and verified · `[~]` partially done · `[ ]` not star
 | API docs review | Load test and demo used `?q=` (ignored); search numbers were invalid | `?name=`; re-measured; correction recorded |
 | Security review | Gateway `/actuator/prometheus` reachable on the public port | management port 8090 |
 | OSV + SBOM | 58 known CVEs in transitive dependencies (Jackson, Netty, Tomcat, pgjdbc, …) | patch-level overrides in the parent POM |
+| Move out of iCloud | `NotificationIT` retry test used one fixed 20 ms sleep against the DB clock; failed once on a loaded machine | poll with a 5 s deadline |
 | OSV setup | Scanning `pom.xml` silently skipped modules depending on the SNAPSHOT `common` | scan a Maven-generated CycloneDX SBOM instead |
 
 ## Unresolved issues
@@ -49,4 +50,3 @@ Status legend: `[x]` done and verified · `[~]` partially done · `[ ]` not star
 | 7 | Notification readiness does not include its DB | May receive traffic while its DB is down (outbox retries cover it) | Add `db` to its readiness group |
 | 8 | Swagger UI and service actuators enabled on service ports | Information exposure if ports were public (they bind to 127.0.0.1) | Disable in production profile; management port on all services |
 | 9 | No multi-instance or soak test | Lease and `SKIP LOCKED` paths are covered by tests, not by multi-instance load | Run 2+ reservation instances under k6 |
-| 10 | Repository lives in an iCloud-synced folder (`~/Documents`); iCloud created conflict copies ("… 2.class") in `target/` once | Broken builds; risk to `.git` | Move the working copy outside iCloud-synced folders |

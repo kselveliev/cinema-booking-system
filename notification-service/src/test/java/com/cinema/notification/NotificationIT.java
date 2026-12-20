@@ -6,6 +6,7 @@ import com.cinema.common.events.BookingEvent;
 import com.cinema.notification.delivery.MockEmailSender;
 import com.cinema.notification.delivery.NotificationSender;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -102,8 +103,14 @@ class NotificationIT {
 
         sender.sendDue();
         assertThat(jdbc.queryForObject("SELECT status FROM notification", String.class)).isEqualTo("PENDING");
-        Thread.sleep(20); // backoff is ~1-2 ms in this test configuration
-        sender.sendDue();
+        // Backoff is 1-2 ms here, but "due" is judged by the database clock (inside the Docker VM), so poll with a
+        // deadline instead of relying on one fixed sleep. A one-shot 20 ms sleep was flaky on a loaded machine.
+        long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+        while ("PENDING".equals(jdbc.queryForObject("SELECT status FROM notification", String.class))
+                && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+            sender.sendDue();
+        }
         assertThat(jdbc.queryForObject("SELECT status FROM notification", String.class)).isEqualTo("FAILED");
         assertThat(jdbc.queryForObject("SELECT attempts FROM notification", Integer.class)).isEqualTo(2);
 
