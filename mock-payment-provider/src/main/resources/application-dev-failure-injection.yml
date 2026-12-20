@@ -1,0 +1,4 @@
+# Development / demo only. Activates POST /admin/failure-mode. Never enable this profile in production.
+provider:
+  admin:
+    enabled: ${PROVIDER_ADMIN_ENABLED:true}

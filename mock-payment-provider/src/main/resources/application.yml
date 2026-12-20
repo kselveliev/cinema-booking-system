@@ -1,0 +1,46 @@
+server:
+  port: 8084
+  shutdown: graceful
+
+spring:
+  application:
+    name: mock-payment-provider
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${PAYMENT_DB_URL:jdbc:postgresql://localhost:5432/payment_db}
+    username: ${PAYMENT_DB_USER:payment_svc}
+    password: ${PAYMENT_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+provider:
+  api-key: ${PAYMENT_PROVIDER_API_KEY}
+  admin:
+    enabled: false               # failure injection is OFF unless explicitly enabled (and the dev profile is active)
+  webhook:
+    url: ${PAYMENT_WEBHOOK_URL:http://localhost:8082/api/v1/payments/webhooks}
+    secret: ${PAYMENT_WEBHOOK_SECRET}
+    enabled: true
+    poll-interval: 500ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
