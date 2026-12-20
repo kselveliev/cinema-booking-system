@@ -21,7 +21,7 @@ public class CorrelationAndAccessLogFilter implements WebFilter, Ordered {
 
     public static final String HEADER = "X-Correlation-Id";
     private static final Pattern SAFE = Pattern.compile("^[A-Za-z0-9._-]{1,64}$");
-    private static final Logger access = LoggerFactory.getLogger("ACCESS");
+    private static final Logger ACCESS_LOG = LoggerFactory.getLogger("ACCESS");
 
     @Override
     public int getOrder() {
@@ -41,7 +41,7 @@ public class CorrelationAndAccessLogFilter implements WebFilter, Ordered {
         exchange.getResponse().getHeaders().set(HEADER, correlationId);
         long start = System.nanoTime();
         return chain.filter(exchange.mutate().request(request).build())
-                .doFinally(signal -> access.info("method={} path={} status={} durationMs={} correlationId={}",
+                .doFinally(signal -> ACCESS_LOG.info("method={} path={} status={} durationMs={} correlationId={}",
                         request.getMethod(), request.getPath().value(),
                         exchange.getResponse().getStatusCode() == null ? 0 : exchange.getResponse().getStatusCode().value(),
                         (System.nanoTime() - start) / 1_000_000, correlationId));

@@ -1,0 +1,24 @@
+# OSV-Scanner configuration. Every ignore needs a reason and an expiry; re-assess before effectiveUntil.
+# Context: these four advisories affect Spring Framework 6.2.x, whose open-source line ends at 6.2.19 (Spring Boot
+# 3.5.16). Fixes exist only in Spring Framework 7.0.9+ (Spring Boot 4). Each was checked against this codebase
+# (2026-12-20). Migration to Spring Boot 4 is tracked in docs/IMPLEMENTATION_PLAN.md (unresolved issues).
+
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"  # CVE-2026-59281 XSS via EscapedErrors
+effectiveUntil = 2027-03-31
+reason = "Not applicable: JSON-only APIs; no server-side HTML views render data-binding Errors."
+
+[[IgnoredVulns]]
+id = "GHSA-9qf2-26p9-2q2q"  # CVE-2026-47892 WebFlux functional endpoint header predicate bypass
+effectiveUntil = 2027-03-31
+reason = "Not applicable: no RouterFunction endpoints; the gateway uses Spring Cloud Gateway route predicates."
+
+[[IgnoredVulns]]
+id = "GHSA-j9f9-w8pj-32f8"  # CVE-2026-47890 SSE stream corruption with view fragments
+effectiveUntil = 2027-03-31
+reason = "Not applicable: no Server-Sent Events and no view fragments are used."
+
+[[IgnoredVulns]]
+id = "GHSA-pc63-qcmh-9cmg"  # CVE-2026-47884 XsltView path limitation (SSRF/RCE)
+effectiveUntil = 2027-03-31
+reason = "Not applicable: XsltView/XSLT is not used; no '/**' view-rendering mapping exists."

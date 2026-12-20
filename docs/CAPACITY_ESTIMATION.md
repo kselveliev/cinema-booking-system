@@ -170,4 +170,4 @@ Booking correctness never depends on it.
   splitting databases per service onto separate instances (already logically separated) → only then
   sharding by `cinema_id`. A natural shard key exists, because a screening never spans cinemas.
 
-See [ADR-0008](adr/0008-avoid-kafka-and-sharding.md).
+See [ADR-0008](adr/0008-no-kafka-kubernetes-sharding.md).

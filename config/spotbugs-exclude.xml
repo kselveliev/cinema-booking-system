@@ -8,4 +8,15 @@
     <Match>
         <Bug pattern="CT_CONSTRUCTOR_THROW"/>
     </Match>
+    <!-- False positive: the inbound value is written only after CorrelationId.isValid() (allow-list
+         [A-Za-z0-9._-], max 64 chars), so header injection is impossible. Covered by CorrelationIdTest. -->
+    <Match>
+        <Class name="com.cinema.common.web.CorrelationIdFilter"/>
+        <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+    </Match>
+    <!-- Read-only JPA entities: Hibernate populates fields reflectively; there are deliberately no setters. -->
+    <Match>
+        <Package name="com.cinema.search.catalog"/>
+        <Bug pattern="UWF_UNWRITTEN_FIELD"/>
+    </Match>
 </FindBugsFilter>

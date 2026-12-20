@@ -25,7 +25,10 @@
         <module name="IllegalCatch">
             <property name="illegalClassNames" value="java.lang.Throwable, java.lang.Error"/>
         </module>
-        <module name="ConstantName"/>
+        <module name="ConstantName">
+            <!-- 'log' for SLF4J loggers is a deliberate convention -->
+            <property name="format" value="^log$|^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+        </module>
         <module name="TypeName"/>
         <module name="MethodName"/>
         <module name="PackageName">
